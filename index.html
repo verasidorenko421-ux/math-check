@@ -15,6 +15,8 @@
   h1 { margin: 12px 0 4px; color: #C8102E; }
   #s { color: #7A5B60; max-width: 340px; margin: 8px auto; }
   button { margin-top: 12px; font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 22px; background: #C8102E; color: #fff; }
+  .go { display: inline-block; margin-top: 12px; font-weight: 600; border-radius: 12px; padding: 14px 24px; background: #C8102E; color: #fff; text-decoration: none; }
+  .how { max-width: 340px; margin: 14px auto 0; color: #7A5B60; }
 </style>
 </head>
 <body>
@@ -22,6 +24,10 @@
   <img src="logo-192.png" alt="">
   <h1>Сверка</h1>
   <p id="s">Подключаюсь к серверу проверки…</p>
+  <div id="off" hidden>
+    <a class="go" href="https://github.com/verasidorenko421-ux/math-check-app/actions/workflows/keepalive.yml" target="_blank" rel="noopener">Включить сервер</a>
+    <p class="how">Откроется GitHub. Нажмите <b>Run workflow</b>, потом зелёную кнопку <b>Run workflow</b> и вернитесь сюда. Через 1–2 минуты приложение откроется само.</p>
+  </div>
   <button id="retry" type="button" hidden>Попробовать ещё раз</button>
 </div>
 <script>
@@ -30,15 +36,27 @@ const REPO = "verasidorenko421-ux/math-check";
 const s = document.getElementById("s"), retry = document.getElementById("retry");
 retry.onclick = () => location.reload();
 
+/** Пока сервер просыпается, проверяем его каждые 10 секунд. Адрес у облака постоянный, GitHub лишний раз не спрашиваем. */
+let target = null;
+function wait() {
+  setTimeout(async () => {
+    const alive = !document.hidden && await fetch(`${target}/api/status`, { cache: "no-store" }).then((x) => x.ok).catch(() => false);
+    if (alive) location.replace(target); else wait();
+  }, 10000);
+}
+
 async function go() {
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/contents/target.json?t=${Date.now()}`, {
       cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" },
     });
     const { url } = await r.json();
+    target = url;
     const alive = await fetch(`${url}/api/status`, { cache: "no-store" }).then((x) => x.ok).catch(() => false);
     if (alive) return location.replace(url);
-    s.textContent = "Сервер проверки сейчас выключен. Включите облако и попробуйте ещё раз через пару минут.";
+    s.textContent = "Сервер спит. Его можно включить прямо с телефона.";
+    document.getElementById("off").hidden = false;
+    return wait();
   } catch {
     s.textContent = "Не удалось подключиться. Проверьте интернет и попробуйте ещё раз.";
   }
