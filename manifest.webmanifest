@@ -1,7 +1,7 @@
 {
-  "name": "Math Check — проверка математики",
-  "short_name": "Math Check",
-  "description": "Проверка тетрадей по математике по фото",
+  "name": "Сверка — проверка тетрадей",
+  "short_name": "Сверка",
+  "description": "Проверка тетрадей по фото: алгебра, геометрия, физика, химия",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
